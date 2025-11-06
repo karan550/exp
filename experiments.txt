@@ -1,0 +1,707 @@
+#EXP 1: DDA
+
+#include <stdio.h>
+#include <math.h>
+#include <graphics.h>
+
+int main() {
+    int gd = DETECT, gm;
+    int x1, y1, x2, y2, dx, dy, step;
+    float x, y, xinc, yinc;
+
+    initgraph(&gd, &gm, "");
+
+    printf("Enter x1, y1, x2, y2: ");
+    scanf("%d %d %d %d", &x1, &y1, &x2, &y2);
+
+    dx = x2 - x1;
+    dy = y2 - y1;
+
+    if (abs(dx) > abs(dy))
+        step = abs(dx);
+    else
+        step = abs(dy);
+
+    xinc = dx / (float)step;
+    yinc = dy / (float)step;
+
+    x = x1;
+    y = y1;
+
+    for (int i = 0; i <= step; i++) {
+        putpixel((int)round(x), (int)round(y), WHITE);
+        x += xinc;
+        y += yinc;
+        delay(10);
+    }
+
+    getch();
+    closegraph();
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+EXP 2: MIDPOINT CIRCLE 
+
+
+#include <stdio.h>
+#include <graphics.h>
+#include <conio.h>
+
+// Function to draw all 8 symmetric points of a circle
+void drawCircle(int xc, int yc, int x, int y) {
+    putpixel(xc + x, yc + y, WHITE);
+    putpixel(xc - x, yc + y, WHITE);
+    putpixel(xc + x, yc - y, WHITE);
+    putpixel(xc - x, yc - y, WHITE);
+    putpixel(xc + y, yc + x, WHITE);
+    putpixel(xc - y, yc + x, WHITE);
+    putpixel(xc + y, yc - x, WHITE);
+    putpixel(xc - y, yc - x, WHITE);
+}
+
+// Function to implement the Midpoint Circle Drawing Algorithm
+void midpointCircleDrawing(int xc, int yc, int r) {
+    int x = 0, y = r;
+    int d = 1 - r;  // Initial decision parameter
+
+    drawCircle(xc, yc, x, y);  // Draw initial points
+
+    while (x < y) {
+        x++;
+        if (d < 0) {
+            d = d + 2 * x + 1;
+        } else {
+            y--;
+            d = d + 2 * (x - y) + 1;
+        }
+        drawCircle(xc, yc, x, y);
+        delay(50); // To visualize step-by-step plotting
+    }
+}
+
+int main() {
+    int gd = DETECT, gm;
+    int xc, yc, r;
+
+    // Initialize graphics mode
+    initgraph(&gd, &gm, "C:\\TURBOC3\\BGI");
+
+    printf("Enter the center of the circle (xc, yc): ");
+    scanf("%d %d", &xc, &yc);
+
+    printf("Enter the radius of the circle: ");
+    scanf("%d", &r);
+
+    // Draw the circle
+    midpointCircleDrawing(xc, yc, r);
+
+    getch();
+    closegraph();
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+EXP 3: boundar fill 
+
+#include <graphics.h>
+#include <conio.h>
+
+// Function for 4-connected Boundary Fill
+void boundaryFill4(int x, int y, int fill_color, int boundary_color) {
+    int current = getpixel(x, y);
+
+    if (current != boundary_color && current != fill_color) {
+        putpixel(x, y, fill_color);
+        delay(10);
+
+        // Recursive calls for 4 directions
+        boundaryFill4(x + 1, y, fill_color, boundary_color); // Right
+        boundaryFill4(x - 1, y, fill_color, boundary_color); // Left
+        boundaryFill4(x, y + 1, fill_color, boundary_color); // Down
+        boundaryFill4(x, y - 1, fill_color, boundary_color); // Up
+    }
+}
+
+int main() {
+    int gd = DETECT, gm;
+    initgraph(&gd, &gm, "C:\\Turboc3\\BGI");
+
+    // Draw a rectangle boundary
+    rectangle(100, 100, 200, 200);
+
+    // Fill inside with YELLOW (boundary color = WHITE)
+    boundaryFill4(150, 150, YELLOW, WHITE);
+
+    getch();
+    closegraph();
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+exp 4: transformation (tralsation,rotation,)
+
+
+
+
+#include <graphics.h>
+#include <conio.h>
+#include <stdio.h>
+#include <math.h>
+
+#define PI 3.14159
+
+void drawTriangle(int x[], int y[], int color) {
+    setcolor(color);
+    line(x[0], y[0], x[1], y[1]);
+    line(x[1], y[1], x[2], y[2]);
+    line(x[2], y[2], x[0], y[0]);
+}
+
+int main() {
+    int gd = DETECT, gm;
+    int tx, ty, sx, sy;
+    float angle, radian;
+    int i, choice;
+
+    int x[3], y[3];        // Original triangle points
+    int x_new[3], y_new[3]; // Transformed coordinates
+
+    initgraph(&gd, &gm, "C:\\Turboc3\\BGI");
+
+    // Original triangle coordinates
+    x[0] = 100; y[0] = 100;
+    x[1] = 150; y[1] = 50;
+    x[2] = 200; y[2] = 100;
+
+    // Draw original triangle in WHITE
+    drawTriangle(x, y, WHITE);
+
+    // Menu for transformation
+    printf("Choose Transformation:\n");
+    printf("1. Translation\n");
+    printf("2. Scaling\n");
+    printf("3. Rotation\n");
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+
+    if (choice == 1) {
+        // --- TRANSLATION ---
+        printf("Enter tx and ty: ");
+        scanf("%d %d", &tx, &ty);
+
+        for (i = 0; i < 3; i++) {
+            x_new[i] = x[i] + tx;
+            y_new[i] = y[i] + ty;
+        }
+
+        drawTriangle(x_new, y_new, GREEN);
+    }
+
+    else if (choice == 2) {
+        // --- SCALING ---
+        printf("Enter sx and sy: ");
+        scanf("%d %d", &sx, &sy);
+
+        for (i = 0; i < 3; i++) {
+            x_new[i] = x[i] * sx;
+            y_new[i] = y[i] * sy;
+        }
+
+        drawTriangle(x_new, y_new, CYAN);
+    }
+
+    else if (choice == 3) {
+        // --- ROTATION ---
+        printf("Enter angle of rotation (in degrees): ");
+        scanf("%f", &angle);
+
+        radian = angle * (PI / 180);
+
+        for (i = 0; i < 3; i++) {
+            x_new[i] = x[i] * cos(radian) - y[i] * sin(radian);
+            y_new[i] = x[i] * sin(radian) + y[i] * cos(radian);
+        }
+
+        drawTriangle(x_new, y_new, YELLOW);
+    }
+
+    else {
+        printf("Invalid choice!");
+    }
+
+    getch();
+    closegraph();
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+Exp 5: reflection , shearing 
+
+
+
+
+
+#include <graphics.h>
+#include <conio.h>
+#include <stdio.h>
+
+void drawTriangle(int x[], int y[], int color) {
+    setcolor(color);
+    line(x[0], y[0], x[1], y[1]);
+    line(x[1], y[1], x[2], y[2]);
+    line(x[2], y[2], x[0], y[0]);
+}
+
+// Reflection about X-axis (center)
+void reflectX_center(int x[], int y[], int rx[], int ry[]) {
+    int i;
+    int centerY = getmaxy() / 2; // Get Y-axis center of the screen
+    for (i = 0; i < 3; i++) {
+        rx[i] = x[i];
+        ry[i] = 2 * centerY - y[i]; // Reflect vertically
+    }
+}
+
+// Reflection about Y-axis (center)
+void reflectY_center(int x[], int y[], int rx[], int ry[]) {
+    int i;
+    int centerX = getmaxx() / 2; // Get X-axis center of the screen
+    for (i = 0; i < 3; i++) {
+        rx[i] = 2 * centerX - x[i]; // Reflect horizontally
+        ry[i] = y[i];
+    }
+}
+
+// Shearing in X-direction
+void shearX(int x[], int y[], int rx[], int ry[], float shx) {
+    int i;
+    for (i = 0; i < 3; i++) {
+        rx[i] = x[i] + (int)(shx * y[i]);
+        ry[i] = y[i];
+    }
+}
+
+// Shearing in Y-direction
+void shearY(int x[], int y[], int rx[], int ry[], float shy) {
+    int i;
+    for (i = 0; i < 3; i++) {
+        rx[i] = x[i];
+        ry[i] = y[i] + (int)(shy * x[i]);
+    }
+}
+
+int main() {
+    int gd = DETECT, gm;
+    int x[3], y[3];   // Original triangle coordinates
+    int rx[3], ry[3]; // Transformed triangle coordinates
+    int choice;
+    float sh;
+
+    initgraph(&gd, &gm, "C:\\Turboc3\\BGI");
+
+    // Define original triangle points
+    x[0] = 200; y[0] = 200;
+    x[1] = 300; y[1] = 100;
+    x[2] = 400; y[2] = 200;
+
+    drawTriangle(x, y, WHITE);
+
+    // Menu for user choice
+    printf("\nMenu:\n");
+    printf("1. Reflection about X-axis (center)\n");
+    printf("2. Reflection about Y-axis (center)\n");
+    printf("3. Shearing in X-direction\n");
+    printf("4. Shearing in Y-direction\n");
+    printf("0. Exit\n");
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+
+    switch (choice) {
+        case 1:
+            reflectX_center(x, y, rx, ry);
+            drawTriangle(rx, ry, GREEN);
+            break;
+
+        case 2:
+            reflectY_center(x, y, rx, ry);
+            drawTriangle(rx, ry, CYAN);
+            break;
+
+        case 3:
+            printf("Enter shear factor (shx): ");
+            scanf("%f", &sh);
+            shearX(x, y, rx, ry, sh);
+            drawTriangle(rx, ry, MAGENTA);
+            break;
+
+        case 4:
+            printf("Enter shear factor (shy): ");
+            scanf("%f", &sh);
+            shearY(x, y, rx, ry, sh);
+            drawTriangle(rx, ry, RED);
+            break;
+
+        default:
+            printf("Invalid choice!");
+    }
+
+    getch();
+    closegraph();
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+exp 6: cohen Sutherland line clip
+
+
+
+
+
+
+#include <graphics.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+// Region codes
+#define INSIDE 0  // 0000
+#define LEFT   1  // 0001
+#define RIGHT  2  // 0010
+#define BOTTOM 4  // 0100
+#define TOP    8  // 1000
+
+int x_min, y_min, x_max, y_max;
+
+// Function to compute region code for a point (x, y)
+int computeCode(int x, int y) {
+    int code = INSIDE;
+
+    if (x < x_min)
+        code |= LEFT;
+    else if (x > x_max)
+        code |= RIGHT;
+
+    if (y < y_min)
+        code |= BOTTOM;
+    else if (y > y_max)
+        code |= TOP;
+
+    return code;
+}
+
+// Cohen–Sutherland Line Clipping Algorithm
+void cohenSutherlandClip(int x1, int y1, int x2, int y2) {
+    int code1 = computeCode(x1, y1);
+    int code2 = computeCode(x2, y2);
+    int accept = 0;
+
+    double x, y;
+    double dx = x2 - x1;
+    double dy = y2 - y1;
+
+    while (1) {
+        if ((code1 == 0) && (code2 == 0)) {
+            // Both points inside
+            accept = 1;
+            break;
+        } else if (code1 & code2) {
+            // Both points share an outside zone → reject
+            break;
+        } else {
+            int code_out;
+            if (code1 != 0)
+                code_out = code1;
+            else
+                code_out = code2;
+
+            // Find intersection point
+            if (code_out & TOP) {
+                x = x1 + dx * (y_max - y1) / dy;
+                y = y_max;
+            } else if (code_out & BOTTOM) {
+                x = x1 + dx * (y_min - y1) / dy;
+                y = y_min;
+            } else if (code_out & RIGHT) {
+                y = y1 + dy * (x_max - x1) / dx;
+                x = x_max;
+            } else if (code_out & LEFT) {
+                y = y1 + dy * (x_min - x1) / dx;
+                x = x_min;
+            }
+
+            // Replace outside point with intersection
+            if (code_out == code1) {
+                x1 = (int)x;
+                y1 = (int)y;
+                code1 = computeCode(x1, y1);
+            } else {
+                x2 = (int)x;
+                y2 = (int)y;
+                code2 = computeCode(x2, y2);
+            }
+        }
+    }
+
+    cleardevice();
+
+    // Draw clipping window
+    rectangle(x_min, y_min, x_max, y_max);
+
+    if (accept) {
+        setcolor(GREEN);
+        line(x1, y1, x2, y2);
+        outtextxy(10, 10, "Line Clipped and Accepted");
+    } else {
+        setcolor(RED);
+        outtextxy(10, 10, "Line Rejected (Outside Window)");
+    }
+}
+
+// Draw original line and window
+void drawOriginal(int x1, int y1, int x2, int y2) {
+    cleardevice();
+    setcolor(WHITE);
+    rectangle(x_min, y_min, x_max, y_max);
+    setcolor(YELLOW);
+    line(x1, y1, x2, y2);
+    outtextxy(10, 10, "Original Line and Clipping Window");
+}
+
+int main() {
+    int gd = DETECT, gm;
+    int x1, y1, x2, y2;
+    int choice;
+
+    initgraph(&gd, &gm, "C:\\TURBOC3\\BGI");
+
+    printf("Enter Clipping Window (x_min y_min x_max y_max): ");
+    scanf("%d %d %d %d", &x_min, &y_min, &x_max, &y_max);
+
+    printf("Enter Line Endpoints (x1 y1 x2 y2): ");
+    scanf("%d %d %d %d", &x1, &y1, &x2, &y2);
+
+    while (1) {
+        printf("\n=== MENU ===\n");
+        printf("1. Show Original Window and Line\n");
+        printf("2. Clip Line\n");
+        printf("3. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                drawOriginal(x1, y1, x2, y2);
+                break;
+            case 2:
+                cohenSutherlandClip(x1, y1, x2, y2);
+                break;
+            case 3:
+                closegraph();
+                exit(0);
+            default:
+                printf("Invalid choice. Try again.\n");
+        }
+
+        getch();
+    }
+
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+exp 7:  Sutherland hodgemen 
+
+
+
+
+#include <graphics.h>
+#include <conio.h>
+#include <stdio.h>
+
+#define MAX_POINTS 20
+
+int n; // number of vertices
+int polyX[MAX_POINTS], polyY[MAX_POINTS];
+int xmin = 150, ymin = 100, xmax = 450, ymax = 300;
+
+// Function to check if a point is inside boundary
+int inside(int x, int y, int edge) {
+    switch (edge) {
+        case 1: return x > xmin; // Left
+        case 2: return x < xmax; // Right
+        case 3: return y > ymin; // Bottom
+        case 4: return y < ymax; // Top
+    }
+    return 0;
+}
+
+// Function to find intersection point
+void intersect(int x1, int y1, int x2, int y2, int edge, int *xi, int *yi) {
+    float m;
+    if (x2 != x1)
+        m = (float)(y2 - y1) / (x2 - x1);
+    else
+        m = 1e5; // Large slope (vertical line)
+
+    switch (edge) {
+        case 1: // Left
+            *xi = xmin;
+            *yi = y1 + (int)(m * (xmin - x1));
+            break;
+        case 2: // Right
+            *xi = xmax;
+            *yi = y1 + (int)(m * (xmax - x1));
+            break;
+        case 3: // Bottom
+            *yi = ymin;
+            *xi = x1 + (int)((ymin - y1) / m);
+            break;
+        case 4: // Top
+            *yi = ymax;
+            *xi = x1 + (int)((ymax - y1) / m);
+            break;
+    }
+}
+
+// Polygon clipping against one boundary
+void clip(int n, int edge, int polyX[], int polyY[]) {
+    int newX[MAX_POINTS], newY[MAX_POINTS];
+    int newCount = 0;
+
+    for (int i = 0; i < n; i++) {
+        int x1 = polyX[i], y1 = polyY[i];
+        int x2 = polyX[(i + 1) % n], y2 = polyY[(i + 1) % n];
+
+        int in1 = inside(x1, y1, edge);
+        int in2 = inside(x2, y2, edge);
+
+        if (in1 && in2) {
+            newX[newCount] = x2;
+            newY[newCount++] = y2;
+        } else if (in1 && !in2) {
+            int xi, yi;
+            intersect(x1, y1, x2, y2, edge, &xi, &yi);
+            newX[newCount] = xi;
+            newY[newCount++] = yi;
+        } else if (!in1 && in2) {
+            int xi, yi;
+            intersect(x1, y1, x2, y2, edge, &xi, &yi);
+            newX[newCount] = xi;
+            newY[newCount++] = yi;
+            newX[newCount] = x2;
+            newY[newCount++] = y2;
+        }
+    }
+
+    n = newCount;
+    for (int i = 0; i < n; i++) {
+        polyX[i] = newX[i];
+        polyY[i] = newY[i];
+    }
+}
+
+int main() {
+    int gd = DETECT, gm;
+    initgraph(&gd, &gm, "C:\\Turboc3\\BGI");
+
+    // Input polygon coordinates
+    n = 5;
+    polyX[0] = 100; polyY[0] = 150;
+    polyX[1] = 200; polyY[1] = 50;
+    polyX[2] = 300; polyY[2] = 150;
+    polyX[3] = 250; polyY[3] = 250;
+    polyX[4] = 120; polyY[4] = 220;
+
+    // Draw original polygon in GREEN
+    setcolor(GREEN);
+    for (int i = 0; i < n; i++)
+        line(polyX[i], polyY[i], polyX[(i + 1) % n], polyY[(i + 1) % n]);
+
+    // Draw clipping window in WHITE
+    setcolor(WHITE);
+    rectangle(xmin, ymin, xmax, ymax);
+    getch();
+
+    // Clip polygon edge by edge
+    clip(n, 1, polyX, polyY); // Left
+    clip(n, 2, polyX, polyY); // Right
+    clip(n, 3, polyX, polyY); // Bottom
+    clip(n, 4, polyX, polyY); // Top
+
+    // Draw final clipped polygon in YELLOW
+    setcolor(YELLOW);
+    for (int i = 0; i < n; i++)
+        line(polyX[i], polyY[i], polyX[(i + 1) % n], polyY[(i + 1) % n]);
+
+    getch();
+    closegraph();
+    return 0;
+}
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
